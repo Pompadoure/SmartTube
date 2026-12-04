@@ -17,4 +17,5 @@ public interface PlayerManager extends PlayerEngine, PlayerUI {
     void showBackgroundColor(int colorResId);
     void resetPlayerState();
     boolean isEmbed();
+    boolean isEmbedMuted();
 }
