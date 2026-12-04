@@ -190,6 +190,14 @@ public class SabrStream {
         noNewSegmentsTracker.reset();
     }
 
+    /**
+     * Another response is read before the last one was read to its end (see SabrExtractorInput#init): parts parsed
+     * from the last one and not taken yet don't belong to this one
+     */
+    public void onNewResponse() {
+        multiResult = null;
+    }
+
     public void reset(int iTag) {
         processor.reset(iTag);
     }
