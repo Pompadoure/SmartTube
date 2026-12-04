@@ -159,3 +159,39 @@ REJECTED
   failure seen here.
 - MSC 3c733fef (PoToken cache reset back to 60 s): our pin already uses 60 s.
 - MSC pin / SharedModules bumps, version bumps 32.81-32.85, README: skipped.
+
+## 2026-12-04
+Checked: SmartTube up to 674aca9b (2026-12-02, after bump 32.87), MSC up to 04c8dff1 (upstream pin; our pin is 1b43ec7).
+The unmerged findings of 2026-11-13, 2026-11-20 and 2026-11-27 are carried on this branch.
+
+TAKEN
+- 716105b (part): `SabrExtractorInput.init` drops the half-read segment of a cancelled response (a seek can cancel a
+  load between two reads, so the adapter never disposes the input). `SabrStream.onNewResponse` drops pending parsed
+  parts too (only the live part types fill that list, and they are not read today). Our port had the same code path: the old segment read through the chunk source's shared data source and
+  consumed the first bytes of the next response. One upstream unit test ported (SabrExtractorInputTest). Found by code
+  reading, not seen in a device log of ours (upstream reports "Unknown part encountered" right after seeks).
+- 1b7f90c + 81ddec7: only MUTED card previews let the screen dim; a preview with sound keeps the screen on, as on
+  media3 today. Replaces the broader condition of a0a82e48 (taken 2026-11-13, still unmerged).
+
+REJECTED
+- 716105b (rest) + fcccd5c: live SABR rework (prefetcher, deduplicator, live head, session refresh, new CDN selector;
+  live was rejected earlier). Its non-live parts depend on that: ending a chunk when the connection breaks mid-response
+  needs the sample deduplicator; PoTokenError on rejected/pending poToken needs the session refresh and conflicts with
+  our PoToken patches; cutting the init response at the init segment is covered by our start chunk (and the earlier
+  SKIP_INIT_RESPONSE_MEDIA attempt stalled videos); letting a SabrError fail WebM loads changes error behaviour and
+  upstream pairs it with the session refresh. BrokenResponseError etc.: diagnostics.
+- d158f99, 77d7160, a60f213, 674aca9 (checks on tickle, 58 s limit for PoToken errors): follow-ups of 077009ca /
+  2983117a (rejected 2026-11-27); we have no tickle check and no PoToken status error.
+- 674aca9, the `getPlayWhenReady` guard in onLongBuffering: would leave a hang that happens while paused unfixed until
+  20 s after play is pressed. Today most paused cases only restart the engine, which keeps the pause. (The two reload
+  branches can start a paused video again; very narrow, not seen.)
+- 5e31b3e: Android 4 fix for code we didn't take.
+- MSC 04c8dff1: live head over SABR, refused live URLs, end screen data and voice-boost audio ids (new features),
+  live/post-live durations, a new fallback player URL (belongs to the solver rewrite rejected 2026-11-27).
+- fcccd5c + MSC 04c8dff1, millisecond-exact duration for regular videos too (SABR manifest and DASH MPD use whole
+  `lengthSeconds` today): changes every video's duration, which end detection and the saved "watched" position depend
+  on, and needs an MSC patch; no failure tied to it here. Candidate if videos are seen hanging at the very end.
+- 716105b, `ValidatedNetwork` (no CDN switch while offline): changes error timing, no failure seen. `maybeWaitForInit`
+  (wait the server backoff when the init answer lacks the init segment): belongs to upstream's init handling, ours
+  starts with a combined init + media chunk.
+- Version bumps 32.86/32.87, SharedModules/MSC pin bumps: skipped.
