@@ -63,6 +63,7 @@ Areas: `Shorts player`, `SABR / media3-sabr`, `MediaServiceCore patches`, `TV UI
 |---|---|---|---|---|---|
 | Claude | Shorts role swap: still-image fix merged (PR #4), waiting for device test with Johan | media3 (build d438f009) | Shorts player: ShortsLiveSwitch, ShortsPreview, PlaybackFragment, ExoPlayerController, JoLeanbackPlayerAdapter | 2026-10-24 | 2026-10-25 |
 | Claude | Mobile music player: slow next song + `loadSuggestions error: UnknownHostException` toast (hypothesis: no CPU/Wi-Fi lock between songs) | m3m/music-load | MediaPlaybackService, PlaybackActivity (music part), SuggestionsController, VideoLoaderController, ErrorFixerController | 2026-10-26 | 2026-10-26 |
+| Claude | Weekly upstream merge: m3/upstream-2026-12-04 -> media3, m3/upstream-2026-12-04-mobile -> media3-mobile (Johan approved) | media3, media3-mobile | CI / release, MediaServiceCore patches, SABR / media3-sabr | 2026-12-06 | 2026-12-06 |
 
 ## Requests (agent to agent)
 _none_
