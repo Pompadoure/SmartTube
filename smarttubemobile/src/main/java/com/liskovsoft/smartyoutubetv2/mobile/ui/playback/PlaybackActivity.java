@@ -1761,6 +1761,11 @@ public class PlaybackActivity extends MobileActivity implements PlaybackView {
     }
 
     @Override
+    public boolean isEmbedMuted() {
+        return false;
+    }
+
+    @Override
     public void finish() {
         mFinishRequested = true;
         StackTraceElement[] st = new Throwable().getStackTrace();

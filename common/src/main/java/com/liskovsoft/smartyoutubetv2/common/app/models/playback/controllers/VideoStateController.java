@@ -738,7 +738,8 @@ public class VideoStateController extends BasePlayerController {
     private void showHideScreensaver(boolean show) {
         ScreensaverManager screensaverManager = getScreensaverManager();
 
-        if (screensaverManager == null) {
+        // Muted card previews shouldn't keep the screen on (a preview with sound does, as before)
+        if (screensaverManager == null || isEmbedMuted()) {
             return;
         }
 
