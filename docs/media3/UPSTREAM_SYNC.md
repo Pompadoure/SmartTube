@@ -38,3 +38,160 @@ REJECTED
   seen on ours, wide change.
 - 1be2c8da (history toggle refactor): equivalent behaviour, no gain.
 - Translations, version bump 32.68, other chores: skipped.
+
+## 2026-10-30
+Checked: SmartTube up to 4b3f333e (2026-10-28), MSC up to 40fec843 (upstream pin; our pin is 1b43ec7).
+
+TAKEN
+- Nothing.
+
+REJECTED
+- 440c15b8 (+ MSC ba369250, 05feeb7e): live and past-live streams via SABR. Changes how existing live streams are played
+  (MSC 05feeb7e is marked "temporarily unlock for testing, DO NOT RELEASE"; ba369250 says some streams are still broken).
+- 380a2b79, a4f4b321, 404d1ad6 (DVR flag part): position restoring / seek rules for the new SABR live path only.
+- 404d1ad6 (sleep for the server backoff): rides on the live change; sleeping on the loader thread changes timing of the
+  normal VOD path and interacts with cancelling a load (403 risk). Backoff handling was rejected on 2026-10-16 too.
+- e7c66266 + MSC 40fec843 (DIAL casting, "show up in the YouTube cast list"): new feature with a new network service and
+  manifest changes, not an improvement to an existing one.
+- 4314570f (Preferred DNS moved to General/Network, SABR live option), 3d6aa161, 63d5fe43, a9e705fd (checkbox dialogs):
+  move settings and change UI that works today.
+- 79d4a447 (reverted by 168e4848), eadfe9e5 (refactor): no gain.
+- Translations (incl. 6cd95de6 Swedish), README, chores: skipped.
+
+## 2026-11-06
+Checked: SmartTube up to 0b421183 (2026-11-05), MSC up to 347d43c9 (upstream pin; our pin is 1b43ec7).
+
+TAKEN
+- Nothing.
+
+REJECTED
+- 348cbe28 (History keeps a remote "100% watched" instead of the older local position): the condition in VideoGroup.add()
+  decides the progress bar and the "hide watched" filter for every list. Videos finished elsewhere but with an older
+  local position would show as watched/hidden where they show a partial bar today; a video rewatched here while the
+  remote value is still stale would also flip. Changes existing behaviour, so left out.
+- b74dd217 (add_to_queue intent extra): new feature (new share target for a third-party app), not an improvement.
+- c8873b53 (Keep up with live option): new setting and rewrite of live handling in VideoStateController; live was
+  rejected earlier.
+- 64d72fab, 4557e4c3 (PoToken errors to ErrorFixerController, SabrPropagationError base class) and 10bc15af (reverted
+  again upstream): net effect is zero upstream; PoToken changes conflict with our patches 0001/0005/0006.
+- 0b421183 (Player/Network engine settings moved): moves settings UI that works today.
+- MediaServiceCore pin bumps (089ddf64, 54377a52, 10bc15af): follow the rejected changes.
+- Translations, version bumps 32.69/32.70, remote-control string fixes: skipped.
+
+## 2026-11-13
+Checked: SmartTube up to ab04c75f (2026-11-12, bump 32.74), MSC up to b3d561f5 (upstream pin; our pin is 1b43ec7).
+
+TAKEN
+- a0a82e48 (+ merge 6b68f502) card previews no longer keep the screen on: the embed (card preview) player skips
+  `showHideScreensaver` and is not counted as "playing" in ScreensaverManager. A fullscreen start opens a new view
+  (PlaybackPresenter.openVideo finishes the embed one), so its own onPlay still disables the screensaver as before.
+  Fullscreen/phone behaviour is unchanged (`isEmbed()` is false there).
+
+REJECTED
+- aa862d40 (SABR error fix attempts 3 -> 1): fewer recovery tries; changes existing error recovery for the worse.
+- 481059fe + MSC 767a6685 (allowRestrictedVideos, child mode turns auth off for video info): new option wired to child mode,
+  touches the auth path of format info; no failure seen.
+- 5c9cfb0c (keep the title of unplayable videos): changes shown titles; depends on MSC pin bump.
+- d3e3c4fc (Home group with only a continuation button counts as empty): changes list/empty-state handling, not seen as a problem here.
+- 71c760bf, 2cf24dd7 (PhoenixActivity theme / XGIMI on Android 8.0): not our devices, manifest change.
+- MSC 66b5a1bc (error result fallback in FormatInfoWrapper): changes an error path; 9390e388 (client switch refactor) and
+  b3d561f5 (PoToken attestation move) conflict with our patches 0001/0005/0006; 4010903f / 66f02ffd (live SABR setting
+  moved): live was rejected earlier; db543d4d (hide mixes option) needs a new setting; 4be5193d (Shorts detection from reel style)
+  changes which items count as Shorts in lists.
+- Translations, README/docs, version bumps 32.71-32.74, dialog checkbox margins (f8ac53cb, 71c41c5c): skipped.
+
+## 2026-11-20
+Checked: SmartTube up to 41fbc7c6 (2026-11-19, bump 32.80), MSC up to c1d202fc (upstream pin; our pin is 1b43ec7).
+
+TAKEN
+- MSC a0a4b87e -> patch 0017 (renumbered to 0020 on 2026-11-27: media3 had got its own 0017-0019): the "Add device" pairing code. get_pairing_code answers with text/plain (only digits), but
+  PairingCodeV2 was parsed with JsonPath ($.code) and gave null ("fromNullable result is null"). Now parsed with the RegExp
+  converter, which also still accepts the JSON form, so a server answering either way works. Only this one call moved
+  (InfoManager -> BindManager, like the older PairingCode); nothing else changes. Upstream test not ported (needs network).
+
+REJECTED
+- db76a0c9 + MSC e6ae6615 (invalidate the format cache before reloads): upstream reloads at the two sites changed here
+  (fallback branch of the buffering fixer, SABR backoff action). Ours restarts the engine in that fallback (615ddecb was
+  rejected for that reason) and has no SABR backoff action; the other reloads either already invalidate (switchNextClient*,
+  reloadPlayerResponse) or intentionally reuse the cached info (subtitle/renderer errors).
+- 41fbc7c6 (null check in VideoStateController.onNewVideo): only partial, the other controllers dereference the item too;
+  no NPE seen here.
+- 654f30dc (swallow NPE in UriBackgroundManager): "likely" OOM, no failure seen; hides errors.
+- 72dd0ef4 (backup workers cancel at freqDays <= 0): the settings screen already cancels the worker; no failure seen.
+  Its isStale() on SabrStreamError makes getFatalError() return nothing for 1 s after an error: changes SABR error timing.
+- 29a8771d, e0fe1ac3 (skip chapters with UP button): new option/feature. 72e137b2, da643a87 (PoToken error propagation):
+  conflicts with patches 0001/0005/0006 (rejected earlier). 4e4ef9c6 (proxy test on main thread): proxy dialog, no failure seen.
+- MSC 63a7d61c, 1087a014 (TV client default again, TV_SAMSUNG client): changes the client order, conflicts with our patches.
+  MSC 30389a8d (getMyVideos checkSigned): our pin has no checkSigned in that path, so nothing to fix.
+- Translations (a6750dde Swedish, zh-rTW), README, version bumps 32.75-32.80, proguard/SharedModules/MSC pin bumps, typos: skipped.
+
+## 2026-11-27
+Checked: SmartTube up to ccc6800f (2026-11-27, bump 32.85), MSC up to 3e82ef20 (upstream pin; our pin is 1b43ec7).
+The unmerged findings of 2026-11-13 and 2026-11-20 are carried on this branch.
+
+TAKEN
+- f4b90fce (part): when the long-buffering subtitle fix would fire within the last 3 s of a regular video, the video is
+  now finished (normal playback mode) instead. In our code that fix's reload restarts the video from 0, because
+  `resetPositionIfNeeded` treats < 3 s left as watched. Stricter than upstream: only with subtitles on, only if the
+  video has been playing and its suggestions are synced (next video known); nothing is done while paused (e.g. after
+  `stopPlayback()` seeks to the end, where the pending detector would otherwise disable subtitles and replay) or if
+  the end was already handled; waits while a non-overlay dialog is open (not for repeat-one). With subtitles off the
+  old `restartEngine` stays (it keeps the position). Found by code reading, not seen in a device log.
+- b1d44d9d: `Locale.ROOT` for the SABR client name and the proxy type (crash with a Turkish system language).
+  Same result on every other language.
+- MSC 1814c5ad (TCL part, own implementation) -> patch 0021: `by lazy` cached a failed player download as null, so
+  n-param solving stayed off while that extractor was reused. A failure still returns null, the next call retries.
+
+REJECTED
+- f4b90fce, error path (`runEngineErrorAction` near the end -> onPlayEnd): the player is idle after an error; with
+  repeat-one / pause-after-video `onPlayEnd` only seeks it and nothing prepares it again. Today's reload recovers.
+- f4b90fce for the engine restart without subtitles: it keeps the position and may still play the tail (e.g. after a
+  short network drop); finishing would skip it.
+- MSC 1814c5ad (web part: throw on download failure): in our pin's `firstValidExtractor` the exception would end the
+  loop before the fallback player URLs are tried. MSC bad6cb57 (3 download attempts): adds waiting inside the
+  serialized format fetch; with 0021 the next request retries anyway.
+- 077009ca, 711ce2f9, 2983117a (SABR PoToken status as "unthrown error", checked on long buffering and every tickle):
+  any status other than OK, including "pending", would run the engine error action, also while playback works.
+  Follow-up of 72e137b2 (rejected 2026-11-20).
+- 708096dc + MSC 3e82ef20 and the live part of c5a6944b: live without a start time becomes "unplayable" when SABR live
+  is off. Changes how live streams are handled (live was rejected earlier).
+- MSC c5a6944b (one solver script for TCL and web, new fallback player URLs), 09a1e13d: large solver rewrite, no
+  failure seen here.
+- MSC 3c733fef (PoToken cache reset back to 60 s): our pin already uses 60 s.
+- MSC pin / SharedModules bumps, version bumps 32.81-32.85, README: skipped.
+
+## 2026-12-04
+Checked: SmartTube up to 674aca9b (2026-12-02, after bump 32.87), MSC up to 04c8dff1 (upstream pin; our pin is 1b43ec7).
+The unmerged findings of 2026-11-13, 2026-11-20 and 2026-11-27 are carried on this branch.
+
+TAKEN
+- 716105b (part): `SabrExtractorInput.init` drops the half-read segment of a cancelled response (a seek can cancel a
+  load between two reads, so the adapter never disposes the input). `SabrStream.onNewResponse` drops pending parsed
+  parts too (only the live part types fill that list, and they are not read today). Our port had the same code path: the old segment read through the chunk source's shared data source and
+  consumed the first bytes of the next response. One upstream unit test ported (SabrExtractorInputTest). Found by code
+  reading, not seen in a device log of ours (upstream reports "Unknown part encountered" right after seeks).
+- 1b7f90c + 81ddec7: only MUTED card previews let the screen dim; a preview with sound keeps the screen on, as on
+  media3 today. Replaces the broader condition of a0a82e48 (taken 2026-11-13, still unmerged).
+
+REJECTED
+- 716105b (rest) + fcccd5c: live SABR rework (prefetcher, deduplicator, live head, session refresh, new CDN selector;
+  live was rejected earlier). Its non-live parts depend on that: ending a chunk when the connection breaks mid-response
+  needs the sample deduplicator; PoTokenError on rejected/pending poToken needs the session refresh and conflicts with
+  our PoToken patches; cutting the init response at the init segment is covered by our start chunk (and the earlier
+  SKIP_INIT_RESPONSE_MEDIA attempt stalled videos); letting a SabrError fail WebM loads changes error behaviour and
+  upstream pairs it with the session refresh. BrokenResponseError etc.: diagnostics.
+- d158f99, 77d7160, a60f213, 674aca9 (checks on tickle, 58 s limit for PoToken errors): follow-ups of 077009ca /
+  2983117a (rejected 2026-11-27); we have no tickle check and no PoToken status error.
+- 674aca9, the `getPlayWhenReady` guard in onLongBuffering: would leave a hang that happens while paused unfixed until
+  20 s after play is pressed. Today most paused cases only restart the engine, which keeps the pause. (The two reload
+  branches can start a paused video again; very narrow, not seen.)
+- 5e31b3e: Android 4 fix for code we didn't take.
+- MSC 04c8dff1: live head over SABR, refused live URLs, end screen data and voice-boost audio ids (new features),
+  live/post-live durations, a new fallback player URL (belongs to the solver rewrite rejected 2026-11-27).
+- fcccd5c + MSC 04c8dff1, millisecond-exact duration for regular videos too (SABR manifest and DASH MPD use whole
+  `lengthSeconds` today): changes every video's duration, which end detection and the saved "watched" position depend
+  on, and needs an MSC patch; no failure tied to it here. Candidate if videos are seen hanging at the very end.
+- 716105b, `ValidatedNetwork` (no CDN switch while offline): changes error timing, no failure seen. `maybeWaitForInit`
+  (wait the server backoff when the init answer lacks the init segment): belongs to upstream's init handling, ours
+  starts with a combined init + media chunk.
+- Version bumps 32.86/32.87, SharedModules/MSC pin bumps: skipped.

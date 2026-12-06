@@ -239,3 +239,11 @@ Run: FINISHED 2026-10-12T18:30Z (BUG-1 root cause found and fixed, CI green)
 See ROLE_SWAP.md "Tuning on the Streamer": silent spare, waiting switch, one download per Short, SABR manifest built off
 the main thread (single use), no mid-clip thumbnail, round coloured avatar placeholder, 1080p default for regular videos.
 Owner verdict 22:33: "Känns bättre" after "nästan perfekt". Test switches (Ablation, ablate.txt) and main-thread watch removed.
+
+## 2026-12-06 Upstream sync merged (m3/upstream-2026-12-04 -> media3)
+Weekly sync of 2026-11-13 .. 2026-12-04 (details in UPSTREAM_SYNC.md): muted card previews no longer keep the screen on,
+Add device pairing code parsed from plain text (patch 0020), a video that stalls in its last 3 s with subtitles on is
+finished instead of replayed, SABR response after a cancelled one read from its own start (+ SabrExtractorInputTest),
+Locale.ROOT for SABR client name and proxy type, failed TCL player download retried (patch 0021).
+Checked before merge: full diff read, CRLF kept, no submodule pointers, CI green (26 unit tests), independent review MERGE-OK.
+Not tested on a device.

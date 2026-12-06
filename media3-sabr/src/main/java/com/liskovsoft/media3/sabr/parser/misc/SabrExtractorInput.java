@@ -33,8 +33,12 @@ public final class SabrExtractorInput implements ExtractorInput {
         }
 
         if (this.input != null) {
-            //throw new IllegalStateException("The input should be disposed before initializing");
-            Log.e(TAG, "User doing seek? The input should be disposed before initializing");
+            // Upstream (yuliskov 716105b): a seek cancelled the chunk before, so its load ended without disposing the
+            // input. Its half-read segment still reads through the shared data source, which now reads this response:
+            // reading on would swallow this response's first bytes ("Unknown part encountered"). Drop it.
+            Log.w(TAG, "A new response before the last one was disposed (a seek?): its segment is dropped");
+            data = null;
+            sabrStream.onNewResponse();
         }
 
         this.input = input;
