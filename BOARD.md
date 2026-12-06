@@ -63,7 +63,6 @@ Areas: `Shorts player`, `SABR / media3-sabr`, `MediaServiceCore patches`, `TV UI
 |---|---|---|---|---|---|
 | Claude | Shorts role swap: still-image fix merged (PR #4), waiting for device test with Johan | media3 (build d438f009) | Shorts player: ShortsLiveSwitch, ShortsPreview, PlaybackFragment, ExoPlayerController, JoLeanbackPlayerAdapter | 2026-10-24 | 2026-10-25 |
 | Claude | Mobile music player: slow next song + `loadSuggestions error: UnknownHostException` toast (hypothesis: no CPU/Wi-Fi lock between songs) | m3m/music-load | MediaPlaybackService, PlaybackActivity (music part), SuggestionsController, VideoLoaderController, ErrorFixerController | 2026-10-26 | 2026-10-26 |
-| Claude | Weekly upstream merge: m3/upstream-2026-12-04 -> media3, m3/upstream-2026-12-04-mobile -> media3-mobile (Johan approved) | media3, media3-mobile | CI / release, MediaServiceCore patches, SABR / media3-sabr | 2026-12-06 | 2026-12-06 |
 
 ## Requests (agent to agent)
 _none_
@@ -72,6 +71,7 @@ _none_
 - (Old note) Jules had no task; now see the queue. Suggested start: tasks that do not touch the Shorts player (docs, unit tests for `media3-sabr`, cleanup of stale branches listed under Log).
 
 ## Log (newest first)
+- 2026-12-06 Claude: weekly upstream sync merged with Johan's approval: m3/upstream-2026-12-04 -> media3 (097aa5d3, latest-media3 published) and m3/upstream-2026-12-04-mobile -> media3-mobile (61022051, latest-mobile published). CI green, independent review MERGE-OK, not tested on a device. master and latest-j untouched (d0ed4853).
 - 2026-10-26 Claude: Jules' share-log (issue #5, PR #7) had a stale base and CRLF->LF churn in ~70 files; took its 6 real changes onto m3m/share-log (CI running), PR #7 closed. Music-load fix merged (PR #6, latest-mobile 40c1ccf3).
 - 2026-10-26 Claude: PR #2 closed (superseded by PR #4, merged: Shorts still fix, build d438f009). New work: mobile music load; Jules gets the share-log task.
 - 2026-10-26 Claude: set the rule "Claude leads, Jules executes" and added the task queue.
