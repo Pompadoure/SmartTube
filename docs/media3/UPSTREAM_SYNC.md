@@ -195,3 +195,29 @@ REJECTED
   (wait the server backoff when the init answer lacks the init segment): belongs to upstream's init handling, ours
   starts with a combined init + media chunk.
 - Version bumps 32.86/32.87, SharedModules/MSC pin bumps: skipped.
+
+## 2026-12-11
+Checked: SmartTube up to 0fa4c751 (2026-12-10, after bump 32.93), MSC up to 7ceb2235 (upstream pin; our pin is 1b43ec7).
+
+TAKEN
+- Nothing.
+
+REJECTED
+- 85c8351f (SABR errors handled in one place): the ReloadPlayerResponse part behaves as ours already does; the rest
+  is backoff as an error with a reload (rejected 2026-10-16), PoToken status errors switching the client (rejected
+  2026-11-27) and SABR live switched on by default with its developer option hidden (live rejected earlier). Unwrapping
+  the error cause before all engine error actions is a refactor with no failure seen here.
+- 0fa4c751 (player cache warm-up at app start instead of after 10 s): our warm-up (`refreshCacheIfNeeded`, patch 0004)
+  also makes the TV poToken (a BotGuard WebView run, ~2 s) while holding the format fetch lock. Moving it to t=0 makes it
+  compete with the first Browse load and with a video started by a cast/deep link (which would wait for the lock).
+  Changes startup timing on every device; no measured gain.
+- MSC 7ceb2235 (translation languages fetched once per session, at most 2 tries, only a non-empty list cached): ours
+  already fetches the list once in the background and never blocks the video (patch 0004/0007). Only the non-empty
+  check is new; it matters only if WEB answers with an empty `translationLanguages` array, not seen. Candidate if
+  translated subtitles ever disappear for a whole session.
+- MSC 66032e87 (SABR for live streams, "almost stable"): live via SABR was rejected earlier.
+- MSC 3ab555b1, caf8a574, 87efb0a6 (shared V8 solver provider, warm JS runtime, its tests): solver rewrite (rejected
+  2026-11-27, c5a6944b); overlaps our patch 0006 which already keeps the solver runtime.
+- MSC 3ca9ee81, 42384aa9 (PoToken port from the electriceel fork, BGUtils alignment): PoToken refactors conflict with
+  patches 0001/0005/0006 (rejected earlier).
+- 24ca82d2 (Belarusian translation), version bump 32.93, MSC pin bumps: skipped.
