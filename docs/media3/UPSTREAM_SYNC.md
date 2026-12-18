@@ -221,3 +221,32 @@ REJECTED
 - MSC 3ca9ee81, 42384aa9 (PoToken port from the electriceel fork, BGUtils alignment): PoToken refactors conflict with
   patches 0001/0005/0006 (rejected earlier).
 - 24ca82d2 (Belarusian translation), version bump 32.93, MSC pin bumps: skipped.
+
+## 2026-12-18
+Checked: SmartTube up to c056940a (2026-12-17, bump 32.99), MSC up to 2d5f89da (upstream pin 7fb6662b; our pin is 1b43ec7).
+The unmerged finding of 2026-12-11 is carried on this branch.
+
+TAKEN
+- 5ed5ac1b: `vnd.youtube:<id>` (opaque form, no `//`) is accepted by IntentExtractor, also with `?t=30`. Before, the host was
+  null there, so no video id was found and the link did nothing. The `vnd.youtube://<id>` form (host set) takes the same
+  path as before; the result is still checked with `isValid` (11 characters).
+
+REJECTED
+- 572a7d3d, 1698acd3 (start-up tasks split / cache warm-up without delay): changes start-up timing on every device, same
+  reasoning as 0fa4c751 (2026-12-11).
+- feb6809f, 377163f0 (web proxy applied before activity start): reverted upstream by 385da36a, net effect zero.
+- 124e7a90 (METADATA_KEY_DISPLAY_ICON_URI in the TV media session): no failure seen; changes what system UIs show for
+  the session. Candidate if the now-playing art is missing on the TV.
+- MSC 95a0ee1e (Home feed stops when it starts over, 50 page cap): the loop is shared by Home, channels and other section
+  lists; a page cap or a repeated-title check could cut feeds that load fully today. No endless Home seen here.
+- MSC 7575bdaf, 47997979, 2d5f89da (Lounge screenIdSecret, URL-encoded bind params): protocol change for casting /
+  "Add device" that also changes the saved screen id format; nothing broken seen (pairing code is fixed by patch 0020).
+  Candidate if casting or pairing stops working.
+- MSC 9b20073f (getPlayabilityReason returns the reason instead of the status name): changes the text shown for
+  unplayable videos.
+- MSC ea0e04ad (mixes/Shorts detection in search): changes which items count as Shorts/mixes (cf. 4be5193d, 2026-11-13).
+- MSC 0ca01553 (embedded client cached visitor data), 5a625f39 (Shield WebView identity for web PoTokens), 6908d820,
+  b0ee5272, dae1bdaf, 9a578107 (PoToken refactors), e762af8b, ee5956fe, 8b33a662 (warm-up / AppClient refactor),
+  437a1515 (error parsing): PoToken and client code conflicts with our patches 0001/0005/0006; warm-up and refactors have
+  no failure behind them here.
+- Version bumps 32.96-32.99, README, MSC pin bumps: skipped.
