@@ -250,3 +250,36 @@ REJECTED
   437a1515 (error parsing): PoToken and client code conflicts with our patches 0001/0005/0006; warm-up and refactors have
   no failure behind them here.
 - Version bumps 32.96-32.99, README, MSC pin bumps: skipped.
+
+## 2026-12-25
+Checked: SmartTube up to feac041a (2026-12-24, bump 33.02), MSC up to 4e0f0f40 (upstream pin; our pin is 1b43ec7).
+The unmerged findings of 2026-12-11 and 2026-12-18 are carried on this branch.
+
+TAKEN
+- Nothing.
+
+REJECTED
+- 1cd27600 (new SABR session swapped into the playing streams when the server asks for a player response; 597-line
+  SabrRefresherController, live start buffer, GoogleVideoHosts): ReloadPlayerResponse is handled by a reload here since
+  2026-10-16 (17b09643/486c493b). The new path runs a background re-fetch of the formats, which risks parallel or cancelled
+  format fetches (403), and it is built around live/crawling streams (rejected earlier).
+- 1f658782, 03e17e30, c8d25e63 (SABR fixes from the electriceel fork: redirects with a remembered network, session renewal,
+  ANDROID_VR timing, track end detection, init read policy, first-segment start, init response diagnostics; subtitle roles
+  added and reverted again): a rewrite of DefaultSabrChunkSource/SabrStream/SabrManifest that rides on the live/crawling
+  work and on a newer ExoPlayer-2.10 SABR code than our media3-sabr port is based on. No failure seen in our logs that
+  these fix; porting it would change every SABR start.
+- 004262a1 + MSC 1ad8eb44 (voice boost audio not auto-selected, labelled "VB"): our MSC pin has no voice-boost flag at all,
+  so it would need the MSC format changes first; changes which audio track an already saved choice matches (cf. MSC
+  e64b852, 2026-10-16). Candidate if a "voice boost" track is ever picked by itself.
+- f6117877 + MSC 273917ab (channel uploads keep loading when Shorts are hidden, ContinuationSkipper, up to 50 pages): our
+  `continueGroup` already skips empty pages (3 tries, one more when everything was filtered) and ends the list on a repeated
+  page. The new loop replaces that end-of-list handling for channels and bypasses `continueGroupChecked`. Candidate if
+  scrolling a channel stops with Shorts hidden.
+- 6b834167 (MANAGE_EXTERNAL_STORAGE and the shared backup folder on Android 11+): new permission, changes how backup works.
+- MSC 4e0f0f40 (final=1 on every watchtime ping so YouTube keeps the resume position): changes what is sent to YouTube's
+  history on every ping, and the claim is from the fork's tests, not from our logs. Resume position works as it is.
+  Candidate if resume positions on YouTube go missing.
+- 35e610d5 (DIAL server port): DIAL casting was rejected 2026-10-30.
+- MSC 6ba3952f/5d8b966c (subtitle original/auto-dub methods, reverted), 8532d684, 194c03dc (AppClient/ClientInfo refactors):
+  no behaviour change or reverted.
+- Version bump 33.02, translations (strings.xml), unused string, MSC/SharedModules pin bumps: skipped.
