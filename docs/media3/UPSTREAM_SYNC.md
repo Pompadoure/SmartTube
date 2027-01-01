@@ -283,3 +283,31 @@ REJECTED
 - MSC 6ba3952f/5d8b966c (subtitle original/auto-dub methods, reverted), 8532d684, 194c03dc (AppClient/ClientInfo refactors):
   no behaviour change or reverted.
 - Version bump 33.02, translations (strings.xml), unused string, MSC/SharedModules pin bumps: skipped.
+
+## 2027-01-01
+Checked: SmartTube up to 170f065f (2027-01-01, bump 33.08), MSC up to 6659910 (upstream pin; our pin is 1b43ec7).
+The unmerged findings of 2026-12-11, 2026-12-18 and 2026-12-25 are carried on this branch.
+
+TAKEN
+- cb0f6a6b (audio delay dialog accepts a comma as decimal separator, e.g. 1,01): input that was rejected before is
+  accepted now; every value that worked before behaves the same.
+
+REJECTED
+- 68e40fbd (number-key seek consumes the key event): what the unconsumed key does today in our UI is not known; no
+  failure seen. Candidate if a digit key seeks and also triggers something else.
+- 649e77ff, 2948ce43 (feedback token null checks, dialog stays open when there are no reasons): depends on 9c1da511/MSC
+  token changes and changes when the menu closes.
+- 63e976ff (history restored in one batch): startup refactor of VideoStateService; duplicate/eviction order of the saved
+  states must not change.
+- 909a62ec (duplicate check for a continuation page in one pass): changes which copy stays when filters hide one.
+- 71aacbd6, 3baffac9, a71c1d78 (blocked channels matched by ID, name normalisation): changes who is blocked for saved data.
+- 0b33fe58 (VideoLoaderController fetching, TimedLoadControl buffer setup): rewrites fetch and buffer behaviour of every
+  start; risk of parallel or cancelled format fetches (403).
+- ff89d63c (storyboard sheet reuse): refactor of seek preview; no failure seen.
+- SABR live prefetch/redirect commits (ad9d505e, 2c2e457e, d3f44efd, b9b28f5c, b7e1d6a4, 5a975fa6, ffffa845, a609775f):
+  ride on the live/crawling SABR work, rejected earlier.
+- a5322f65 (duration after live ends): live handling.
+- DIAL fixes (b5dea792, 602d9eaa, d8b913be): DIAL casting was rejected 2026-10-30.
+- b7541241, 9c1da511 (not-interested menu short/long press): changes a menu that works today.
+- 641cf361 (comment count), b1807170, e95c6628, a609775f: new feature / dev option / refactors, no gain.
+- Version bumps, translations, MSC/SharedModules pin bumps: skipped.
